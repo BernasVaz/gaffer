@@ -17,7 +17,9 @@ import {
   readSavedMatch,
   replaySavedMatch,
 } from "../src/feedback/archive";
+import { ratingLine } from "../src/feedback/disclosure";
 import { FeedbackArchive, savedLine } from "../src/feedback/FeedbackArchive";
+import { HowWasThat } from "../src/feedback/HowWasThat";
 import { saveFeedback, storageKey, type FeedbackNote } from "../src/feedback/notes";
 import { buildArchiveReport, buildReport } from "../src/feedback/report";
 import { Match } from "../src/match/Match";
@@ -282,6 +284,39 @@ describe("what the panel says about where feedback goes", () => {
       render(<FeedbackArchive />);
       await user.click(screen.getByRole("button", { name: "My feedback" }));
       expect(screen.getByText(/nothing is sent anywhere/)).toBeInTheDocument();
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+});
+
+describe("what the end-of-match rating says about where it goes", () => {
+  it("promises device-only on a build that sends nothing", () => {
+    expect(ratingLine(false)).toBe("Your rating stays on this device — nothing is sent anywhere.");
+  });
+
+  it("says what is sent on a build that sends, in the same words as the panel", () => {
+    const line = ratingLine(true);
+    expect(line).toMatch(/sent to us/);
+    expect(line).not.toMatch(/anonymous|nothing is sent/i);
+    /* The rating and the "My feedback" panel describe the same row, so they
+       name the same things in the same words. */
+    const shared =
+      "linked to this browser's player ID (the one your online name uses), with the match, the build, and your browser, screen size and language";
+    expect(line).toContain(shared);
+    expect(savedLine({ sends: true, matches: 0, moments: 0 })).toContain(shared);
+  });
+
+  it.each([
+    ["true", /sent to us, linked to this browser's player ID/],
+    ["false", /stays on this device — nothing is sent anywhere/],
+  ])("shows the right wording under the rating when the flag is %s", (flag, wording) => {
+    vi.stubEnv("VITE_ASYNC_MULTIPLAYER", flag);
+    try {
+      render(<HowWasThat setup={setupFor({ seed: 1 })} turn={24} score="1–0" />);
+      const panel = screen.getByRole("region", { name: "How was that match" });
+      expect(within(panel).getByText(wording)).toBeInTheDocument();
+      expect(panel).not.toHaveTextContent(/anonymous/i);
     } finally {
       vi.unstubAllEnvs();
     }

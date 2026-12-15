@@ -1219,13 +1219,17 @@ test.describe("penalties, taken one at a time", () => {
     /*
      * Full time is the one moment a tester has an opinion and nothing to do,
      * which is the only place a rating costs them nothing. One tap, a sentence
-     * only if they want one, and a line saying where it goes.
+     * only if they want one, and a line saying where it goes. Which line
+     * depends on the build (disclosure.ts): a local build sends nothing, the
+     * live site (GAFFER_E2E_URL) sends, and either way it is never "anonymous".
      */
     const asked = page.getByRole("region", { name: "How was that match" });
     await expect(asked).toBeVisible();
     await expect(asked.getByRole("button", { name: "Great" })).toBeVisible();
-    await expect(asked).toContainText(/sent to us to help improve the game/i);
-    await expect(asked).toContainText(/anonymous, no email/i);
+    await expect(asked).toContainText(
+      /stays on this device — nothing is sent anywhere|sent to us, linked to this browser's player ID/i,
+    );
+    await expect(asked).not.toContainText(/anonymous/i);
   });
 });
 

@@ -9,6 +9,7 @@ import {
   rawArchive,
   type SavedMatch,
 } from "./archive";
+import { NOTHING_SENT, sendsFeedback, WHAT_IS_SENT } from "./disclosure";
 import { downloadFile, pageOrigin } from "./download";
 import {
   archiveFilename,
@@ -24,13 +25,9 @@ const cx = (...parts: Array<string | false | undefined>) => parts.filter(Boolean
 /**
  * The line under the panel's heading: how much is saved, and where it goes.
  *
- * It is a privacy statement, so it has to be true of the build it is in. A
- * build with `ASYNC_MULTIPLAYER` on sends every flag to the feedback table as it
- * is written (`submit.ts`), keyed to the browser's persistent anonymous-auth id
- * (the same id online play links to a display name), along with the match, the
- * build, and the browser's user agent, screen size, theme and language. So the
- * wording names the link to the player id rather than calling it anonymous. On that build "nothing is sent"
- * would be a false promise. A build with the flag off sends nothing, and says so.
+ * It is a privacy statement, so it has to be true of the build it is in; the
+ * wording and why it differs by build are in `disclosure.ts`, which the
+ * end-of-match rating shares so the two never disagree.
  *
  * `sends` is a parameter rather than a read of the flag so both wordings can be
  * tested from one build.
@@ -48,8 +45,8 @@ export function savedLine({
   moments: number;
 }): string {
   const where = sends
-    ? "Saved on this device. Each flag is also sent to us, linked to this browser's player ID (the one your online name uses), with the match, the build, and your browser, screen size and language, so we can replay what you saw."
-    : "Saved on this device only — nothing is sent anywhere.";
+    ? `Saved on this device. Each flag is also sent to us, ${WHAT_IS_SENT}, so we can replay what you saw.`
+    : `Saved on this device only — ${NOTHING_SENT}.`;
   if (matches === 0) return where;
   const count = `${moments} flagged moment${moments === 1 ? "" : "s"} across ${matches} match${
     matches === 1 ? "" : "es"
@@ -288,7 +285,7 @@ export function FeedbackArchive({ onOpen, tone = "quiet", className }: FeedbackA
             </h2>
             <p className="mt-0.5 mb-3 text-xs text-white/50">
               {savedLine({
-                sends: import.meta.env.VITE_ASYNC_MULTIPLAYER === "true",
+                sends: sendsFeedback(),
                 matches: saved.length,
                 moments: total,
               })}
