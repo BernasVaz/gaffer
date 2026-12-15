@@ -97,6 +97,6 @@ test.describe("the alpha build carries no multiplayer", () => {
       .join("\n");
 
     expect(bundle.length).toBeGreaterThan(50_000);
-    expect(bundle).toContain("Gaffer");
+    expect(bundle).toContain("Football Tactics");
   });
 });

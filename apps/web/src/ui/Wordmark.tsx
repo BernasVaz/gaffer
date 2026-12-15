@@ -1,3 +1,5 @@
+import { GAME_NAME } from "../brand";
+
 /**
  * The name, treated as a badge rather than as a heading.
  *
@@ -18,7 +20,7 @@ export function Wordmark({ className }: { className?: string }) {
         .filter(Boolean)
         .join(" ")}
     >
-      Gaffer
+      {GAME_NAME}
     </span>
   );
 }

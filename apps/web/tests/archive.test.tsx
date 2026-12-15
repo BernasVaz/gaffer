@@ -17,7 +17,9 @@ import {
   readSavedMatch,
   replaySavedMatch,
 } from "../src/feedback/archive";
-import { FeedbackArchive } from "../src/feedback/FeedbackArchive";
+import { ratingLine } from "../src/feedback/disclosure";
+import { FeedbackArchive, savedLine } from "../src/feedback/FeedbackArchive";
+import { HowWasThat } from "../src/feedback/HowWasThat";
 import { saveFeedback, storageKey, type FeedbackNote } from "../src/feedback/notes";
 import { buildArchiveReport, buildReport } from "../src/feedback/report";
 import { Match } from "../src/match/Match";
@@ -232,6 +234,92 @@ describe("rebuilding a saved match", () => {
     expect(report).toContain("seed 11");
     expect(report).toContain("seed 99");
     expect(report).toContain("replayTo=0");
+  });
+});
+
+describe("what the panel says about where feedback goes", () => {
+  it("promises device-only on a build that sends nothing", () => {
+    expect(savedLine({ sends: false, matches: 0, moments: 0 })).toBe(
+      "Saved on this device only — nothing is sent anywhere.",
+    );
+    expect(savedLine({ sends: false, matches: 2, moments: 1 })).toBe(
+      "1 flagged moment across 2 matches. Saved on this device only — nothing is sent anywhere.",
+    );
+  });
+
+  it("says what is sent, and why, on a build that sends flags", () => {
+    for (const line of [
+      savedLine({ sends: true, matches: 0, moments: 0 }),
+      savedLine({ sends: true, matches: 1, moments: 3 }),
+    ]) {
+      expect(line).not.toMatch(/only|nothing is sent/);
+      expect(line).toMatch(/sent to us/);
+      expect(line).toMatch(/linked to this browser's player ID/);
+      expect(line).not.toMatch(/anonymous/i);
+      expect(line).toMatch(/browser, screen size and language/);
+      expect(line).toMatch(/so we can replay what you saw/);
+    }
+    expect(savedLine({ sends: true, matches: 1, moments: 3 })).toMatch(
+      /^3 flagged moments across 1 match\. /,
+    );
+  });
+
+  it("shows the sending wording in the panel when the build has multiplayer", async () => {
+    vi.stubEnv("VITE_ASYNC_MULTIPLAYER", "true");
+    try {
+      const user = userEvent.setup();
+      render(<FeedbackArchive />);
+      await user.click(screen.getByRole("button", { name: "My feedback" }));
+      expect(screen.getByText(/Each flag is also sent to us/)).toBeInTheDocument();
+      expect(screen.queryByText(/nothing is sent anywhere/)).not.toBeInTheDocument();
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
+  it("shows the device-only wording in the panel when it does not", async () => {
+    vi.stubEnv("VITE_ASYNC_MULTIPLAYER", "false");
+    try {
+      const user = userEvent.setup();
+      render(<FeedbackArchive />);
+      await user.click(screen.getByRole("button", { name: "My feedback" }));
+      expect(screen.getByText(/nothing is sent anywhere/)).toBeInTheDocument();
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+});
+
+describe("what the end-of-match rating says about where it goes", () => {
+  it("promises device-only on a build that sends nothing", () => {
+    expect(ratingLine(false)).toBe("Your rating stays on this device — nothing is sent anywhere.");
+  });
+
+  it("says what is sent on a build that sends, in the same words as the panel", () => {
+    const line = ratingLine(true);
+    expect(line).toMatch(/sent to us/);
+    expect(line).not.toMatch(/anonymous|nothing is sent/i);
+    /* The rating and the "My feedback" panel describe the same row, so they
+       name the same things in the same words. */
+    const shared =
+      "linked to this browser's player ID (the one your online name uses), with the match, the build, and your browser, screen size and language";
+    expect(line).toContain(shared);
+    expect(savedLine({ sends: true, matches: 0, moments: 0 })).toContain(shared);
+  });
+
+  it.each([
+    ["true", /sent to us, linked to this browser's player ID/],
+    ["false", /stays on this device — nothing is sent anywhere/],
+  ])("shows the right wording under the rating when the flag is %s", (flag, wording) => {
+    vi.stubEnv("VITE_ASYNC_MULTIPLAYER", flag);
+    try {
+      render(<HowWasThat setup={setupFor({ seed: 1 })} turn={24} score="1–0" />);
+      const panel = screen.getByRole("region", { name: "How was that match" });
+      expect(within(panel).getByText(wording)).toBeInTheDocument();
+      expect(panel).not.toHaveTextContent(/anonymous/i);
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 });
 
