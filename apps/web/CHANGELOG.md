@@ -1,5 +1,23 @@
 # @gaffer/web
 
+## 0.7.0
+
+### Minor Changes
+
+- 498ba24: Players now see the game as "Football Tactics": the browser tab, the wordmark on every
+  screen, the invite share sheet and the feedback report headings. The codename `gaffer`
+  stays in packages, storage keys, the repository and URLs.
+
+### Patch Changes
+
+- 498ba24: The "My feedback" panel and the end-of-match rating now tell the truth about where feedback goes, from one shared wording. A build with online play
+  says each flag is also sent, linked to the browser's player ID, with the match, the build, and the browser, screen size and
+  language, so it can be replayed. A build without it keeps "Saved on this device only".
+  What is collected does not change.
+- fc552ef: On the narrowest phones (under 360px wide), the match screen's "More" button no longer
+  runs off the right edge, and both team names fit on the scoreboard instead of reading
+  "HO…" and "AW…". The pitch keeps its height.
+
 ## 0.6.0
 
 ### Minor Changes
