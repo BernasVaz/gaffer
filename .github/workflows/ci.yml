@@ -17,7 +17,10 @@ concurrency:
 jobs:
   quality:
     name: typecheck → lint → test → build → docs
-    runs-on: ubuntu-latest
+    # Pinned, not ubuntu-latest: that moved to Ubuntu 26.04, where Playwright 1.57
+    # has no Chromium build, so the e2e job could not install a browser. Both jobs
+    # stay on the same image so a green run means the same machine for each.
+    runs-on: ubuntu-24.04
 
     steps:
       - name: Check out the repository
@@ -63,7 +66,10 @@ jobs:
   # `quality`, so both run at once and a broken build is reported either way.
   e2e:
     name: end-to-end (Playwright)
-    runs-on: ubuntu-latest
+    # Pinned, not ubuntu-latest: that moved to Ubuntu 26.04, where Playwright 1.57
+    # has no Chromium build, so the e2e job could not install a browser. Both jobs
+    # stay on the same image so a green run means the same machine for each.
+    runs-on: ubuntu-24.04
 
     steps:
       - name: Check out the repository
