@@ -53,12 +53,12 @@ export function ActionBar({ onEndTurn, canEndTurn, flag, more }: ActionBarProps)
   }, [open]);
 
   return (
-    <div className="flex shrink-0 items-center gap-2">
+    <div className="flex shrink-0 items-center gap-2 max-[359px]:gap-1.5">
       <Button
         tone="primary"
         onClick={onEndTurn}
         disabled={!canEndTurn}
-        className="px-3 py-1.5 text-sm whitespace-nowrap"
+        className="px-3 py-1.5 text-sm whitespace-nowrap max-[359px]:px-2.5"
       >
         End turn
       </Button>
@@ -72,7 +72,7 @@ export function ActionBar({ onEndTurn, canEndTurn, flag, more }: ActionBarProps)
           aria-expanded={open}
           aria-haspopup="menu"
           aria-label="More"
-          className="px-3 py-1.5 text-sm whitespace-nowrap"
+          className="px-3 py-1.5 text-sm whitespace-nowrap max-[359px]:px-2.5"
         >
           <span aria-hidden>More</span>
         </Button>

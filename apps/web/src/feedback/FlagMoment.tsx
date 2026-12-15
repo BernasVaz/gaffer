@@ -104,7 +104,7 @@ export function FlagMoment({ capture, commit, count, onOpenChange }: FlagMomentP
         onClick={start}
         aria-haspopup="dialog"
         aria-expanded={open}
-        className="flex items-center gap-2 px-3 py-1.5 text-sm whitespace-nowrap"
+        className="flex items-center gap-2 px-3 py-1.5 text-sm whitespace-nowrap max-[359px]:gap-1.5 max-[359px]:px-2.5"
       >
         <span aria-hidden>⚑</span>
         Flag moment
