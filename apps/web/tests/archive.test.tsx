@@ -252,6 +252,8 @@ describe("what the panel says about where feedback goes", () => {
     ]) {
       expect(line).not.toMatch(/only|nothing is sent/);
       expect(line).toMatch(/sent to us/);
+      expect(line).toMatch(/linked to this browser's player ID/);
+      expect(line).not.toMatch(/anonymous/i);
       expect(line).toMatch(/browser, screen size and language/);
       expect(line).toMatch(/so we can replay what you saw/);
     }
@@ -266,7 +268,7 @@ describe("what the panel says about where feedback goes", () => {
       const user = userEvent.setup();
       render(<FeedbackArchive />);
       await user.click(screen.getByRole("button", { name: "My feedback" }));
-      expect(screen.getByText(/each flag is also sent to us/)).toBeInTheDocument();
+      expect(screen.getByText(/Each flag is also sent to us/)).toBeInTheDocument();
       expect(screen.queryByText(/nothing is sent anywhere/)).not.toBeInTheDocument();
     } finally {
       vi.unstubAllEnvs();

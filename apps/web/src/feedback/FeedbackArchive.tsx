@@ -26,8 +26,10 @@ const cx = (...parts: Array<string | false | undefined>) => parts.filter(Boolean
  *
  * It is a privacy statement, so it has to be true of the build it is in. A
  * build with `ASYNC_MULTIPLAYER` on sends every flag to the feedback table as it
- * is written (`submit.ts`), along with the match, the build, and the browser's
- * user agent, screen size, theme and language. On that build "nothing is sent"
+ * is written (`submit.ts`), keyed to the browser's persistent anonymous-auth id
+ * (the same id online play links to a display name), along with the match, the
+ * build, and the browser's user agent, screen size, theme and language. So the
+ * wording names the link to the player id rather than calling it anonymous. On that build "nothing is sent"
  * would be a false promise. A build with the flag off sends nothing, and says so.
  *
  * `sends` is a parameter rather than a read of the flag so both wordings can be
@@ -46,7 +48,7 @@ export function savedLine({
   moments: number;
 }): string {
   const where = sends
-    ? "Saved on this device, and each flag is also sent to us with the match, the build, and your browser, screen size and language, so we can replay what you saw."
+    ? "Saved on this device. Each flag is also sent to us, linked to this browser's player ID (the one your online name uses), with the match, the build, and your browser, screen size and language, so we can replay what you saw."
     : "Saved on this device only — nothing is sent anywhere.";
   if (matches === 0) return where;
   const count = `${moments} flagged moment${moments === 1 ? "" : "s"} across ${matches} match${
