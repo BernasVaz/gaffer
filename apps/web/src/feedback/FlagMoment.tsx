@@ -104,12 +104,17 @@ export function FlagMoment({ capture, commit, count, onOpenChange }: FlagMomentP
         onClick={start}
         aria-haspopup="dialog"
         aria-expanded={open}
-        className="flex items-center gap-2 px-3 py-1.5 text-sm whitespace-nowrap max-[359px]:gap-1.5 max-[359px]:px-2.5"
+        /* The one control in the action bar allowed to give way: it shrinks and
+           its label truncates, so the row fits whatever font has loaded rather
+           than only with the web font's exact metrics. */
+        className="flex min-w-0 items-center gap-2 px-3 py-1.5 text-sm whitespace-nowrap max-[359px]:gap-1.5 max-[359px]:px-2.5"
       >
-        <span aria-hidden>⚑</span>
-        Flag moment
+        <span aria-hidden className="shrink-0">
+          ⚑
+        </span>
+        <span className="min-w-0 truncate">Flag moment</span>
         {count > 0 && (
-          <span className="rounded-full bg-(--color-gold) px-1.5 text-[0.7rem] font-extrabold text-amber-950 tabular-nums">
+          <span className="shrink-0 rounded-full bg-(--color-gold) px-1.5 text-[0.7rem] font-extrabold text-amber-950 tabular-nums">
             {count}
           </span>
         )}
@@ -117,7 +122,7 @@ export function FlagMoment({ capture, commit, count, onOpenChange }: FlagMomentP
           aria-hidden
           /* The key hint is the first thing to go on the narrowest phones,
              which have no keyboard to press it on and no room to spare. */
-          className="rounded border border-white/20 px-1 text-[0.6rem] font-bold text-white/50 max-[359px]:hidden"
+          className="shrink-0 rounded border border-white/20 px-1 text-[0.6rem] font-bold text-white/50 max-[359px]:hidden"
         >
           F
         </kbd>

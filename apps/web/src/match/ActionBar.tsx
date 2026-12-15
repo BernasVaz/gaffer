@@ -52,20 +52,22 @@ export function ActionBar({ onEndTurn, canEndTurn, flag, more }: ActionBarProps)
     };
   }, [open]);
 
+  /* End turn and More never shrink; Flag moment is the one that gives way
+     (FlagMoment.tsx), so the row fits any phone and any font. */
   return (
-    <div className="flex shrink-0 items-center gap-2 max-[359px]:gap-1.5">
+    <div className="flex min-w-0 shrink-0 items-center gap-2 max-[359px]:gap-1.5">
       <Button
         tone="primary"
         onClick={onEndTurn}
         disabled={!canEndTurn}
-        className="px-3 py-1.5 text-sm whitespace-nowrap max-[359px]:px-2.5"
+        className="shrink-0 px-3 py-1.5 text-sm whitespace-nowrap max-[359px]:px-2.5"
       >
         End turn
       </Button>
 
       {flag}
 
-      <div ref={wrap} className="relative ml-auto">
+      <div ref={wrap} className="relative ml-auto shrink-0">
         <Button
           tone="quiet"
           onClick={() => setOpen(!open)}

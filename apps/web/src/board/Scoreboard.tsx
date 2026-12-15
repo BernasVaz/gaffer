@@ -62,7 +62,12 @@ function Side({
   const says = label === "you" ? `you attack ${way}` : `${label} attacks ${way}`;
 
   return (
-    <span className={cx("flex min-w-0 items-center gap-2", mirrored && "flex-row-reverse")}>
+    <span
+      className={cx(
+        "flex min-w-0 items-center gap-2 max-[359px]:gap-1.5",
+        mirrored && "flex-row-reverse",
+      )}
+    >
       <Crest team={team} className={cx("h-7 w-6 shrink-0", !active && "opacity-70")} />
       <span
         className={cx(
@@ -139,6 +144,12 @@ export function Scoreboard({
       aria-label="Scoreboard"
       className="overflow-hidden rounded-2xl bg-(--color-panel) ring-1 ring-(--color-edge)/40"
     >
+      {/*
+        Below 360px the score, the gaps and the letter-spacing tighten so both
+        names fit whether the web font or the fallback is showing. The score
+        keeps its row height (py-[7px] around a smaller figure), so the strip
+        takes no more and no less height from the pitch (ADR 0036).
+      */}
       <div className="flex items-center justify-between gap-3 bg-gradient-to-b max-[359px]:gap-2 from-white/8 to-transparent px-3 py-2">
         <Side
           team={near}
@@ -150,7 +161,7 @@ export function Scoreboard({
         <span
           data-score
           className={cx(
-            "shrink-0 rounded-xl bg-black/45 px-4 py-1 max-[359px]:px-3 text-3xl leading-none font-extrabold tabular-nums ring-1 ring-white/10",
+            "shrink-0 rounded-xl bg-black/45 px-4 py-1 max-[359px]:px-2.5 max-[359px]:py-[7px] max-[359px]:text-2xl text-3xl leading-none font-extrabold tabular-nums ring-1 ring-white/10",
             scoredBy ? "text-(--color-gold)" : "text-white",
           )}
           style={scoredBy ? { animation: "score-tick 420ms ease-out" } : undefined}
