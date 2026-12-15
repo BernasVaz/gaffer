@@ -1,5 +1,7 @@
 import { useCallback, useState } from "react";
 
+import { GAME_NAME } from "../brand";
+
 /** The invite link for a match, in the shape the app already reads. */
 export function inviteLink(matchId: string): string {
   const url = new URL(window.location.href);
@@ -43,7 +45,7 @@ export function InviteSheet({ matchId, onClose }: InviteSheetProps): React.JSX.E
     const sheet = navigator.share?.bind(navigator);
     if (sheet !== undefined) {
       try {
-        await sheet({ title: "Gaffer", text: "Your move.", url: link });
+        await sheet({ title: GAME_NAME, text: "Your move.", url: link });
         return;
       } catch {
         /* Dismissed, or refused. Fall through to copying. */

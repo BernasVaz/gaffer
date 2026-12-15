@@ -484,7 +484,7 @@ test.describe("flagging a moment", () => {
     for await (const chunk of stream) chunks.push(chunk as Buffer);
     const markdown = Buffer.concat(chunks).toString("utf8");
 
-    expect(markdown).toContain("# Gaffer feedback — 5-a-side, seed 42");
+    expect(markdown).toContain("# Football Tactics feedback — 5-a-side, seed 42");
     expect(markdown).toContain("> this is the moment");
     expect(markdown).toContain("Replay to action");
     expect(markdown).toContain("replayTo=");
