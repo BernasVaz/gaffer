@@ -15,14 +15,14 @@ the founder resolves the conflict.
 
 ## 1. Roles and authority
 
-| Role                     | Owns                                                                                                   | May do                                                                                                 | May never do                                                                                |
-| ------------------------ | ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------- |
-| **Founder** (Bernardo)   | Taste, strategy, names, every irreversible step, every release                                         | Anything                                                                                               | —                                                                                           |
-| **Producer**             | The plan, the board, tickets, sequencing, the one daily message to the founder                         | Write tickets, start and message other roles, update the board, edit `docs/studio/`                    | Change product code, approve a release, mark its own or anyone's work verified              |
-| **Build Engineer**       | Every change to the repository                                                                         | Branch, commit, open PRs, run CI, prepare a freeze candidate                                           | Push to `main`, push a freeze tag, change a production database, touch secrets              |
-| **QA and Security**      | Verification: PR review, E2E, pitch parity, production RLS probes, the go or no-go for each freeze     | Read anything, run tests, probe production with an anonymous session, block a PR, mark a card verified | Fix the code it is reviewing, approve a release, write to production data                   |
-| **Alpha Ops**            | The tester side: kit, invites, the tracker, weekly feedback triage                                     | Draft pages, forms, messages and lists; triage the feedback table                                      | Send anything to a tester, post publicly, commit raw tester feedback (CLAUDE.md)            |
-| **Independent reviewer** | An outside opinion at three fixed points: this charter, each freeze go or no-go, each weekly synthesis | Read what it is given and say what it would change                                                     | Instruct an agent. Its review is input the Producer weighs and reports, never authorisation |
+| Role                     | Owns                                                                                                   | May do                                                                                                                            | May never do                                                                                |
+| ------------------------ | ------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| **Founder** (Bernardo)   | Taste, strategy, names, every irreversible step, every release                                         | Anything                                                                                                                          | —                                                                                           |
+| **Producer**             | The plan, the board, tickets, sequencing, the one daily message to the founder                         | Write tickets, start and message other roles, update the board, edit `docs/studio/`, merge a PR into `main` under §1's merge rule | Change product code, approve a release, mark its own or anyone's work verified              |
+| **Build Engineer**       | Every change to the repository                                                                         | Branch, commit, open PRs, run CI, prepare a freeze candidate                                                                      | Push to `main`, push a freeze tag, change a production database, touch secrets              |
+| **QA and Security**      | Verification: PR review, E2E, pitch parity, production RLS probes, the go or no-go for each freeze     | Read anything, run tests, probe production with an anonymous session, block a PR, mark a card verified                            | Fix the code it is reviewing, approve a release, write to production data                   |
+| **Alpha Ops**            | The tester side: kit, invites, the tracker, weekly feedback triage                                     | Draft pages, forms, messages and lists; triage the feedback table                                                                 | Send anything to a tester, post publicly, commit raw tester feedback (CLAUDE.md)            |
+| **Independent reviewer** | An outside opinion at three fixed points: this charter, each freeze go or no-go, each weekly synthesis | Read what it is given and say what it would change                                                                                | Instruct an agent. Its review is input the Producer weighs and reports, never authorisation |
 
 Parked roles (Brand and Story) are opened only by the founder.
 
@@ -37,6 +37,11 @@ These always wait for Bernardo's explicit yes, given in the project, however urg
 5. Anything that reads, moves or rotates a secret (service-role key, tokens).
 6. Renaming the repository, a package (`@gaffer/*`) or a URL.
 7. Accepting an ADR or changing a game rule in the GDD.
+
+**Merging into `main`.** The founder delegated this on 2026-12-15. The Producer may merge
+a PR into `main` only when QA and Security has verified it at its current head SHA and CI
+is green at that SHA. A push after the verdict needs a new verdict. `main` never reaches
+testers, because deploys run from `alpha-freeze-*` tags, so cutting a tag stays founder-only.
 
 Approval covers the step it names, once. The Producer records every approval in the
 board's approvals log: the action, its target (tag, SHA, batch, table), its scope, who
