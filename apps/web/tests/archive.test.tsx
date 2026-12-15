@@ -17,7 +17,7 @@ import {
   readSavedMatch,
   replaySavedMatch,
 } from "../src/feedback/archive";
-import { FeedbackArchive } from "../src/feedback/FeedbackArchive";
+import { FeedbackArchive, savedLine } from "../src/feedback/FeedbackArchive";
 import { saveFeedback, storageKey, type FeedbackNote } from "../src/feedback/notes";
 import { buildArchiveReport, buildReport } from "../src/feedback/report";
 import { Match } from "../src/match/Match";
@@ -232,6 +232,57 @@ describe("rebuilding a saved match", () => {
     expect(report).toContain("seed 11");
     expect(report).toContain("seed 99");
     expect(report).toContain("replayTo=0");
+  });
+});
+
+describe("what the panel says about where feedback goes", () => {
+  it("promises device-only on a build that sends nothing", () => {
+    expect(savedLine({ sends: false, matches: 0, moments: 0 })).toBe(
+      "Saved on this device only — nothing is sent anywhere.",
+    );
+    expect(savedLine({ sends: false, matches: 2, moments: 1 })).toBe(
+      "1 flagged moment across 2 matches. Saved on this device only — nothing is sent anywhere.",
+    );
+  });
+
+  it("says what is sent, and why, on a build that sends flags", () => {
+    for (const line of [
+      savedLine({ sends: true, matches: 0, moments: 0 }),
+      savedLine({ sends: true, matches: 1, moments: 3 }),
+    ]) {
+      expect(line).not.toMatch(/only|nothing is sent/);
+      expect(line).toMatch(/sent to us/);
+      expect(line).toMatch(/browser, screen size and language/);
+      expect(line).toMatch(/so we can replay what you saw/);
+    }
+    expect(savedLine({ sends: true, matches: 1, moments: 3 })).toMatch(
+      /^3 flagged moments across 1 match\. /,
+    );
+  });
+
+  it("shows the sending wording in the panel when the build has multiplayer", async () => {
+    vi.stubEnv("VITE_ASYNC_MULTIPLAYER", "true");
+    try {
+      const user = userEvent.setup();
+      render(<FeedbackArchive />);
+      await user.click(screen.getByRole("button", { name: "My feedback" }));
+      expect(screen.getByText(/each flag is also sent to us/)).toBeInTheDocument();
+      expect(screen.queryByText(/nothing is sent anywhere/)).not.toBeInTheDocument();
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
+  it("shows the device-only wording in the panel when it does not", async () => {
+    vi.stubEnv("VITE_ASYNC_MULTIPLAYER", "false");
+    try {
+      const user = userEvent.setup();
+      render(<FeedbackArchive />);
+      await user.click(screen.getByRole("button", { name: "My feedback" }));
+      expect(screen.getByText(/nothing is sent anywhere/)).toBeInTheDocument();
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 });
 
