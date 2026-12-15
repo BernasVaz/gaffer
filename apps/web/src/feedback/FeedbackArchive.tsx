@@ -9,6 +9,7 @@ import {
   rawArchive,
   type SavedMatch,
 } from "./archive";
+import { NOTHING_SENT, sendsFeedback, WHAT_IS_SENT } from "./disclosure";
 import { downloadFile, pageOrigin } from "./download";
 import {
   archiveFilename,
@@ -20,6 +21,38 @@ import {
 } from "./report";
 
 const cx = (...parts: Array<string | false | undefined>) => parts.filter(Boolean).join(" ");
+
+/**
+ * The line under the panel's heading: how much is saved, and where it goes.
+ *
+ * It is a privacy statement, so it has to be true of the build it is in; the
+ * wording and why it differs by build are in `disclosure.ts`, which the
+ * end-of-match rating shares so the two never disagree.
+ *
+ * `sends` is a parameter rather than a read of the flag so both wordings can be
+ * tested from one build.
+ */
+export function savedLine({
+  sends,
+  matches,
+  moments,
+}: {
+  /** Whether this build sends flags to the feedback table. */
+  sends: boolean;
+  /** How many saved matches the panel lists. */
+  matches: number;
+  /** How many flagged moments those matches hold. */
+  moments: number;
+}): string {
+  const where = sends
+    ? `Saved on this device. Each flag is also sent to us, ${WHAT_IS_SENT}, so we can replay what you saw.`
+    : `Saved on this device only — ${NOTHING_SENT}.`;
+  if (matches === 0) return where;
+  const count = `${moments} flagged moment${moments === 1 ? "" : "s"} across ${matches} match${
+    matches === 1 ? "" : "es"
+  }.`;
+  return `${count} ${where}`;
+}
 
 /**
  * What to say about a match played under rules we no longer have.
@@ -189,7 +222,9 @@ export interface FeedbackArchiveProps {
  * true. The keys already carry the whole setup, and reading them back is cheap
  * enough to do on open.
  *
- * Everything here is local. Nothing is sent anywhere; the file is the handover.
+ * Everything this panel does is local: it reads, downloads and deletes what is in
+ * this browser. Whether flags also went to the feedback table when they were
+ * written depends on the build, and {@link savedLine} says which.
  */
 export function FeedbackArchive({ onOpen, tone = "quiet", className }: FeedbackArchiveProps) {
   const [open, setOpen] = useState(false);
@@ -249,11 +284,11 @@ export function FeedbackArchive({ onOpen, tone = "quiet", className }: FeedbackA
               My feedback
             </h2>
             <p className="mt-0.5 mb-3 text-xs text-white/50">
-              {saved.length === 0
-                ? "Saved on this device only — nothing is sent anywhere."
-                : `${total} flagged moment${total === 1 ? "" : "s"} across ${saved.length} match${
-                    saved.length === 1 ? "" : "es"
-                  }. Saved on this device only.`}
+              {savedLine({
+                sends: sendsFeedback(),
+                matches: saved.length,
+                moments: total,
+              })}
             </p>
 
             {saved.length === 0 ? (
