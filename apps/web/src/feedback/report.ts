@@ -6,6 +6,7 @@ import {
   type MatchState,
 } from "@gaffer/shared";
 
+import { GAME_NAME } from "../brand";
 import { describeEvent } from "../match/describe";
 import type { RecordedEvent } from "../match/useMatch";
 import { CATEGORY_COPY, type FeedbackNote } from "./notes";
@@ -59,7 +60,7 @@ export function buildReport({ setup, state, log, notes, origin }: ReportInput): 
 
   const push = (...text: string[]) => lines.push(...text);
 
-  push(`# Gaffer feedback — ${profile.label}, seed ${setup.seed}`, "");
+  push(`# ${GAME_NAME} feedback — ${profile.label}, seed ${setup.seed}`, "");
 
   push(
     "| | |",
@@ -184,7 +185,7 @@ export function buildArchiveReport(entries: readonly ArchiveEntry[], origin: str
   const lines: string[] = [];
 
   lines.push(
-    `# Gaffer feedback — ${entries.length} match${entries.length === 1 ? "" : "es"}, ${notes} flagged moment${
+    `# ${GAME_NAME} feedback — ${entries.length} match${entries.length === 1 ? "" : "es"}, ${notes} flagged moment${
       notes === 1 ? "" : "s"
     }`,
     "",

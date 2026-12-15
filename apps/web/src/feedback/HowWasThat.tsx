@@ -1,5 +1,6 @@
 import { useCallback, useState } from "react";
 
+import { ratingLine, sendsFeedback } from "./disclosure";
 import { contextOf, submit } from "./submit";
 import type { MatchSetup } from "@gaffer/shared";
 
@@ -104,13 +105,12 @@ export function HowWasThat({ setup, turn, score, matchId }: HowWasThatProps): Re
       </div>
 
       {/*
-        Said where it is sent, not in a help page. A tester should know their
-        notes leave the device at the moment they are choosing to write one
-        (docs/SECURITY.md).
+        Said where it goes, not in a help page. A tester should know whether
+        their notes leave the device at the moment they are choosing to write
+        one (docs/SECURITY.md), and that depends on the build (disclosure.ts).
       */}
       <p className="mt-2 text-[0.68rem] leading-snug text-white/50">
-        Your feedback and match details are sent to us to help improve the game — anonymous, no
-        email.
+        {ratingLine(sendsFeedback())}
       </p>
     </section>
   );

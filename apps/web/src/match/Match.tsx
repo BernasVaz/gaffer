@@ -282,7 +282,7 @@ export function Match({ setup, replayTo, onLeave, onHowToPlay, online }: MatchPr
         )}
       >
         <header className="flex shrink-0 items-center gap-2">
-          <h1 className="text-lg leading-none">
+          <h1 className="shrink-0 text-lg leading-none whitespace-nowrap">
             <Wordmark />
           </h1>
           {/*

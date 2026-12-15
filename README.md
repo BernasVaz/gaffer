@@ -1,4 +1,4 @@
-# Gaffer
+# Football Tactics
 
 [![CI](https://github.com/BernasVaz/gaffer/actions/workflows/ci.yml/badge.svg)](https://github.com/BernasVaz/gaffer/actions/workflows/ci.yml)
 [![Deploy](https://github.com/BernasVaz/gaffer/actions/workflows/deploy.yml/badge.svg)](https://github.com/BernasVaz/gaffer/actions/workflows/deploy.yml)
@@ -10,8 +10,9 @@ A turn-based, web-first football game built on a pure, deterministic TypeScript 
 Solo against the machine, or hotseat with someone next to you. Every match is a link:
 `?seed=1234` gives you and your opponent the identical match, dice and all.
 
-> `gaffer` is a codename — a stable handle for the repo and packages until the real
-> name is chosen. Renaming later is a short job, so it is not blocking anything.
+> Players see the game as **Football Tactics**. `gaffer` is the codename — a stable
+> handle for the repo, packages, storage keys and URLs, which keep it. The player-facing
+> name lives in one place, `apps/web/src/brand.ts`.
 
 **Status:** **M3 — the shareable prototype.** The engine plays a full match; the client
 is playable solo or hotseat, with a setup screen, a designed look and a solo opponent.

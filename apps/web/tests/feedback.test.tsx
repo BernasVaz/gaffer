@@ -332,7 +332,7 @@ describe("the report", () => {
   it("says what match it is, at the top", () => {
     const markdown = report();
 
-    expect(markdown).toContain("# Gaffer feedback — 5-a-side, seed 42");
+    expect(markdown).toContain("# Football Tactics feedback — 5-a-side, seed 42");
     expect(markdown).toContain("| Seed | `42` |");
     expect(markdown).toContain("| Actions per turn | 2 (the default) |");
     expect(markdown).toContain("Hotseat");
