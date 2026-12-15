@@ -42,7 +42,9 @@ concurrency:
 jobs:
   build:
     name: build the client
-    runs-on: ubuntu-latest
+    # Pinned like ci.yml: ubuntu-latest moved to 26.04, and a release should
+    # build on the image CI last proved green.
+    runs-on: ubuntu-24.04
 
     steps:
       # The pinned ref, never the branch this happened to run from. On a tag
@@ -125,7 +127,9 @@ jobs:
   deploy:
     name: publish
     needs: build
-    runs-on: ubuntu-latest
+    # Pinned like ci.yml: ubuntu-latest moved to 26.04, and a release should
+    # build on the image CI last proved green.
+    runs-on: ubuntu-24.04
 
     environment:
       name: github-pages
