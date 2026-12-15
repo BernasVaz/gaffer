@@ -115,7 +115,9 @@ export function FlagMoment({ capture, commit, count, onOpenChange }: FlagMomentP
         )}
         <kbd
           aria-hidden
-          className="rounded border border-white/20 px-1 text-[0.6rem] font-bold text-white/50"
+          /* The key hint is the first thing to go on the narrowest phones,
+             which have no keyboard to press it on and no room to spare. */
+          className="rounded border border-white/20 px-1 text-[0.6rem] font-bold text-white/50 max-[359px]:hidden"
         >
           F
         </kbd>

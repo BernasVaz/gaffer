@@ -66,7 +66,7 @@ function Side({
       <Crest team={team} className={cx("h-7 w-6 shrink-0", !active && "opacity-70")} />
       <span
         className={cx(
-          "truncate text-sm font-bold tracking-wide uppercase",
+          "truncate text-sm font-bold tracking-wide uppercase max-[359px]:tracking-normal",
           active ? "text-white" : "text-white/55",
         )}
       >
@@ -139,7 +139,7 @@ export function Scoreboard({
       aria-label="Scoreboard"
       className="overflow-hidden rounded-2xl bg-(--color-panel) ring-1 ring-(--color-edge)/40"
     >
-      <div className="flex items-center justify-between gap-3 bg-gradient-to-b from-white/8 to-transparent px-3 py-2">
+      <div className="flex items-center justify-between gap-3 bg-gradient-to-b max-[359px]:gap-2 from-white/8 to-transparent px-3 py-2">
         <Side
           team={near}
           label={viewpoint === null ? near : "you"}
@@ -150,7 +150,7 @@ export function Scoreboard({
         <span
           data-score
           className={cx(
-            "shrink-0 rounded-xl bg-black/45 px-4 py-1 text-3xl leading-none font-extrabold tabular-nums ring-1 ring-white/10",
+            "shrink-0 rounded-xl bg-black/45 px-4 py-1 max-[359px]:px-3 text-3xl leading-none font-extrabold tabular-nums ring-1 ring-white/10",
             scoredBy ? "text-(--color-gold)" : "text-white",
           )}
           style={scoredBy ? { animation: "score-tick 420ms ease-out" } : undefined}

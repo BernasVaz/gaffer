@@ -899,6 +899,36 @@ test.describe("the board fits the screen", () => {
     }
   }
 
+  /*
+   * The controls and the scoreline fit beside the board, not just the board.
+   * At 320 wide, "More" once hung 16px off the right edge and both team names
+   * read "HO…" and "AW…". They are fixed by giving up spacing and the keyboard
+   * hint on the narrowest phones, never by taking height from the pitch.
+   */
+  for (const phone of PHONES) {
+    test(`keeps every control and both names whole on a ${phone.name} phone`, async ({ page }) => {
+      await page.setViewportSize({ width: phone.width, height: phone.height });
+      await page.goto("./?seed=7&mode=5v5&play=hotseat");
+      await expect(page.getByRole("grid")).toBeVisible();
+
+      for (const name of ["End turn", /Flag moment/, "More"]) {
+        const box = await page.getByRole("button", { name }).first().boundingBox();
+        expect(box, `${String(name)} is not drawn`).not.toBeNull();
+        expect(box!.x, `${String(name)} starts off screen`).toBeGreaterThanOrEqual(0);
+        expect(box!.x + box!.width, `${String(name)} runs off the right edge`).toBeLessThanOrEqual(
+          phone.width,
+        );
+      }
+
+      const clipped = await page.evaluate(() =>
+        [...document.querySelectorAll('[aria-label="Scoreboard"] .truncate')]
+          .filter((name) => name.scrollWidth > name.clientWidth)
+          .map((name) => name.textContent),
+      );
+      expect(clipped, "a team name is cut short").toEqual([]);
+    });
+  }
+
   test("stays whole when an information panel is opened", async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 667 });
     await page.goto("./?seed=7&mode=11v11&play=hotseat");
