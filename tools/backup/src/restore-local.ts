@@ -17,9 +17,11 @@
  *
  * **It refuses anything but a database on this machine.** The connection string
  * defaults to the local stack's (`supabase status` prints it), may be overridden
- * with `DATABASE_URL`, and must point at `127.0.0.1` or `localhost`. There is no
- * flag to get round that, because restoring over production is the one mistake a
- * restore tool must not be able to make.
+ * with `DATABASE_URL`, and must be a plain URL to `127.0.0.1` or `localhost` with
+ * no query string. psql runs without any `PG*` environment variable, and the
+ * server's own address is checked before anything is written (`local-only.ts`).
+ * There is no flag to get round that, because restoring over production is the
+ * one mistake a restore tool must not be able to make.
  *
  * `auth.users` belongs to Supabase and is not in the backup. Every id the tables
  * mention gets a stub user (anonymous, no email) so the foreign keys hold. On a
@@ -38,6 +40,8 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import process from "node:process";
 
+import { checkLocalUrl, LOOPBACK_ASSERTION, withoutPgEnvironment } from "./local-only.ts";
+
 const LOCAL_DEFAULT = "postgresql://postgres:postgres@127.0.0.1:54322/postgres";
 const database = process.env["DATABASE_URL"] ?? LOCAL_DEFAULT;
 const [dirArg, stampArg] = process.argv.slice(2);
@@ -49,9 +53,9 @@ if (!dirArg || !stampArg) {
 const dir: string = dirArg;
 const stamp: string = stampArg;
 
-const host = new URL(database).hostname;
-if (host !== "127.0.0.1" && host !== "localhost") {
-  console.error(`refusing: ${host} is not this machine. This only ever restores locally.`);
+const refusal = checkLocalUrl(database);
+if (refusal !== null) {
+  console.error(`refusing DATABASE_URL: ${refusal}. This only ever restores locally.`);
   process.exit(1);
 }
 
@@ -97,6 +101,7 @@ function literal(text: string): string {
 
 const sql = [
   "\\set ON_ERROR_STOP on",
+  LOOPBACK_ASSERTION,
   "begin;",
   "set local session_replication_role = replica;",
   `insert into auth.users (id, aud, role, is_anonymous, created_at, updated_at)
@@ -117,6 +122,7 @@ const sql = [
 const run = spawnSync("psql", [database, "--quiet", "--no-psqlrc", "-At", "-F", "\t"], {
   input: sql,
   encoding: "utf8",
+  env: withoutPgEnvironment(process.env),
 });
 if (run.status !== 0) {
   console.error(run.stderr || run.stdout || "psql failed");

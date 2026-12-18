@@ -9,13 +9,15 @@
     "typecheck": "tsc -p tsconfig.json",
     "start": "node src/export.ts",
     "purge": "node src/purge-test-rows.ts",
-    "restore-local": "node src/restore-local.ts"
+    "restore-local": "node src/restore-local.ts",
+    "test": "vitest run"
   },
   "dependencies": {
     "@gaffer/shared": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "24.13.3",
-    "typescript": "6.0.3"
+    "typescript": "6.0.3",
+    "vitest": "4.1.10"
   }
 }
