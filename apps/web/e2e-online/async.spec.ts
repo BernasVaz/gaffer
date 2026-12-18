@@ -138,11 +138,13 @@ test("refuses a name an opponent should not have to read", async ({ browser }) =
   const go = page.getByRole("button", { name: /I understand/ });
   await expect(go).toBeDisabled();
 
+  // unmarked on purpose: this name is refused and never submitted, so no identity is made.
   await page.getByLabel("Display name").fill("fuck");
   await expect(page.getByRole("alert")).toContainText(/happy for your opponent/i);
   await expect(go).toBeDisabled();
 
   /* And an innocent name that merely contains one is fine. */
+  // unmarked on purpose: the test checks the button and never presses it.
   await page.getByLabel("Display name").fill("Scunthorpe");
   await expect(page.getByRole("alert")).toHaveCount(0);
   await expect(go).toBeEnabled();
@@ -157,7 +159,7 @@ test("reads on a phone", async ({ browser }) => {
   const page = await ctx.newPage();
 
   await page.goto("./?online=1");
-  await page.getByLabel("Display name").fill("Mobile");
+  await page.getByLabel("Display name").fill(testDisplayName("Mobile"));
   await page.getByRole("button", { name: /I understand/ }).click();
   await page.getByRole("button", { name: /Start a match/ }).click();
 
@@ -206,7 +208,7 @@ test.describe("light mode, all the way through a match", () => {
     const page = await ctx.newPage();
 
     await page.goto("./?online=1");
-    await page.getByLabel("Display name").fill("Light");
+    await page.getByLabel("Display name").fill(testDisplayName("Light"));
     await page.getByRole("button", { name: /I understand/ }).click();
     await page.getByRole("button", { name: /Start a match/ }).click();
 
