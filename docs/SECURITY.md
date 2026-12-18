@@ -248,8 +248,10 @@ writes `=HYPERLINK("http://evil","click")` has written a live link into a spread
 open. Prefixed with an apostrophe; invisible and direction-changing characters removed.
 
 **`tools/backup`**, because the free Supabase tier has **no automated backups** — no daily
-snapshot, no point-in-time recovery. It exports `matches` and `feedback` to JSON and CSV
-and flags rows containing hidden characters rather than silently cleaning them.
+snapshot, no point-in-time recovery. It exports `profiles`, `matches` and `feedback` to JSON
+and CSV and flags rows containing hidden characters rather than silently cleaning them.
+`restore-local` loads a backup into the local stack and compares counts; it refuses any
+database that is not on the machine it runs on.
 
 ### The standing access test
 
@@ -273,9 +275,13 @@ Two things keep them apart:
   `gaffer-e2e:` prefix. Marking at write time is the only version of this that is safe to
   run against production: a purge that _infers_ what is disposable from a name or a date
   eventually throws away somebody's feedback.
-- **`tools/backup purge` removes only marked rows**, dry-run by default, `--delete`
-  required. Rows without a marker are never touched, so anything written before marking
-  existed is dealt with by hand — which is the right way round.
+- **`tools/backup purge` removes only marked identities**, dry-run by default, `--delete`
+  required. It deletes their feedback and matches, then the `auth.users` row itself through
+  the auth admin API, which cascades to the profile. It stops without deleting anything if
+  a marked identity shares a match with an unmarked player. Rows without a marker are never
+  touched, so anything written before marking existed is dealt with by hand — which is the
+  right way round. A unit test (`apps/web/tests/e2e-test-marker.test.ts`) fails any online
+  spec that types an unmarked display name.
 
 **The durable fix is a second Supabase project** for tests, so the two never share a
 database at all. Until that exists, the routine is: run the cloud suite when it earns its

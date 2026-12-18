@@ -421,11 +421,23 @@ which is also how a rollback is done.
 
 In this order, every time:
 
-1. **Back up the database.** `tools/backup` writes `matches` and `feedback` to JSON and
-   CSV. We are on Supabase's free tier, which has **no automated backups at all** — no
+1. **Back up the database.** `tools/backup` writes `profiles`, `matches` and `feedback` to
+   JSON and CSV. We are on Supabase's free tier, which has **no automated backups at all** — no
    daily snapshot, no point-in-time recovery — so this file is the only copy of what a
    wave of testers produced. A freeze is the moment worth having one: it is the last
    point everything was known-good.
+   Rehearse the restore now and then, on the local stack only:
+
+   ```bash
+   supabase start && supabase db reset
+   pnpm --filter @gaffer/backup restore-local ~/gaffer-backups <timestamp>
+   ```
+
+   It creates a stub anonymous user for every id the backup mentions, loads the three
+   tables with triggers off, and prints file and database counts side by side. A mismatch
+   exits non-zero. It refuses any `DATABASE_URL` that is not `127.0.0.1` or `localhost`, so
+   it cannot be pointed at production.
+
 2. **Purge test rows**, if the cloud end-to-end suite has been run since the last purge
    (`tools/backup purge`). It only removes rows a test marked when it wrote them.
 3. **Apply any pending migration** (`supabase db push`), so the client a tag ships is not
