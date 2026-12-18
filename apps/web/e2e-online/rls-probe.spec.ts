@@ -10,11 +10,14 @@ import { TEST_MARKER, testDisplayName } from "@gaffer/shared";
  * database does, because a page that renders nothing can sit on top of a
  * response full of rows. This asks the database directly, with the stranger's
  * own token, for the three things a tester could care about: another player's
- * match, their profile, and their feedback. The answer has to be empty.
+ * match, their profile, and their feedback. The answer has to be empty. Then
+ * it tries to write: to rewrite that match's log, and to file feedback in
+ * another player's name. Both have to fail.
  *
  * Every identity here is marked (`testDisplayName`), and the one feedback row is
  * written by a marked identity, so `purge-test-rows` removes everything it
- * leaves behind. The probes themselves are reads and write nothing.
+ * leaves behind. The write probes are refused by design; if one ever wrongly
+ * succeeded, it would only have changed this test's own marked rows.
  *
  * The token and key are taken from the app's own request as it saves the
  * player's name, rather than read from config. So this checks the credentials
@@ -59,6 +62,27 @@ async function read(as: Credentials, path: string): Promise<unknown[]> {
   return (await response.json()) as unknown[];
 }
 
+/** Send a write as somebody, through PostgREST, and hand back what came back. */
+async function write(
+  as: Credentials,
+  method: "PATCH" | "POST",
+  path: string,
+  body: unknown,
+  prefer: "return=representation" | "return=minimal",
+): Promise<{ status: number; json: unknown }> {
+  const response = await fetch(`${as.rest}${path}`, {
+    method,
+    headers: {
+      ...as.headers,
+      "content-type": "application/json",
+      prefer,
+    },
+    body: JSON.stringify(body),
+  });
+  const text = await response.text();
+  return { status: response.status, json: text === "" ? null : (JSON.parse(text) as unknown) };
+}
+
 /** The user id inside a bearer token, so the probe can name whose row it asks for. */
 function userId(as: Credentials): string {
   const payload = as.headers["authorization"]!.slice("Bearer ".length).split(".")[1]!;
@@ -69,7 +93,7 @@ function userId(as: Credentials): string {
   return claims.sub!;
 }
 
-test("a signed-in stranger reads no one else's match, profile or feedback", async ({ browser }) => {
+test("a signed-in stranger reads and writes nothing of anyone else's", async ({ browser }) => {
   test.slow();
 
   const contexts = await Promise.all([1, 2, 3].map(() => browser.newContext()));
@@ -125,6 +149,54 @@ test("a signed-in stranger reads no one else's match, profile or feedback", asyn
 
   /* Feedback has no select policy at all, so even its author reads none of it. */
   expect(await read(homeAs, "feedback?select=id"), "own feedback").toEqual([]);
+
+  /* And writes. Cheating protection rests on these more than on the reads: a
+     stranger who could rewrite a match's log, or speak for another player in
+     the feedback table, could do real harm. Anything that wrongly succeeded
+     would only touch this test's own marked rows. */
+  const before = (await read(
+    homeAs,
+    `matches?select=log_version,command_log&id=eq.${matchId}`,
+  )) as Array<{
+    log_version: number;
+    command_log: unknown;
+  }>;
+  expect(before).toHaveLength(1);
+
+  const patched = await write(
+    strangerAs,
+    "PATCH",
+    `matches?id=eq.${matchId}`,
+    {
+      command_log: [],
+      log_version: before[0]!.log_version + 1,
+    },
+    "return=representation",
+  );
+  expect(patched.json, "a stranger changed another pair's match").toEqual([]);
+
+  const after = await read(homeAs, `matches?select=log_version,command_log&id=eq.${matchId}`);
+  expect(after, "the match changed under a stranger's write").toEqual(before);
+
+  /* return=minimal, as the app sends it. With return=representation the
+     RETURNING clause needs a select policy, which feedback has none of, so the
+     request would fail with 42501 even if the insert policy had a hole, and the
+     probe could never see one. With minimal, a hole shows as 201 and one marked
+     row by a marked identity, which the purge removes. */
+  const forged = await write(
+    strangerAs,
+    "POST",
+    "feedback",
+    {
+      author: homeId,
+      kind: "note",
+      body: `${TEST_MARKER} forged by the rls probe`,
+      meta: {},
+    },
+    "return=minimal",
+  );
+  expect(forged.status, "a stranger wrote feedback in another player's name").toBe(403);
+  expect((forged.json as { code?: string } | null)?.code).toBe("42501");
 
   await Promise.all(contexts.map((context) => context.close()));
 });
