@@ -68,13 +68,14 @@ async function write(
   method: "PATCH" | "POST",
   path: string,
   body: unknown,
+  prefer: "return=representation" | "return=minimal",
 ): Promise<{ status: number; json: unknown }> {
   const response = await fetch(`${as.rest}${path}`, {
     method,
     headers: {
       ...as.headers,
       "content-type": "application/json",
-      prefer: "return=representation",
+      prefer,
     },
     body: JSON.stringify(body),
   });
@@ -162,21 +163,38 @@ test("a signed-in stranger reads and writes nothing of anyone else's", async ({ 
   }>;
   expect(before).toHaveLength(1);
 
-  const patched = await write(strangerAs, "PATCH", `matches?id=eq.${matchId}`, {
-    command_log: [],
-    log_version: before[0]!.log_version + 1,
-  });
+  const patched = await write(
+    strangerAs,
+    "PATCH",
+    `matches?id=eq.${matchId}`,
+    {
+      command_log: [],
+      log_version: before[0]!.log_version + 1,
+    },
+    "return=representation",
+  );
   expect(patched.json, "a stranger changed another pair's match").toEqual([]);
 
   const after = await read(homeAs, `matches?select=log_version,command_log&id=eq.${matchId}`);
   expect(after, "the match changed under a stranger's write").toEqual(before);
 
-  const forged = await write(strangerAs, "POST", "feedback", {
-    author: homeId,
-    kind: "note",
-    body: `${TEST_MARKER} forged by the rls probe`,
-    meta: {},
-  });
+  /* return=minimal, as the app sends it. With return=representation the
+     RETURNING clause needs a select policy, which feedback has none of, so the
+     request would fail with 42501 even if the insert policy had a hole, and the
+     probe could never see one. With minimal, a hole shows as 201 and one marked
+     row by a marked identity, which the purge removes. */
+  const forged = await write(
+    strangerAs,
+    "POST",
+    "feedback",
+    {
+      author: homeId,
+      kind: "note",
+      body: `${TEST_MARKER} forged by the rls probe`,
+      meta: {},
+    },
+    "return=minimal",
+  );
   expect(forged.status, "a stranger wrote feedback in another player's name").toBe(403);
   expect((forged.json as { code?: string } | null)?.code).toBe("42501");
 
