@@ -14,9 +14,9 @@
  *    in the URL, so a query string is refused outright rather than parsed.
  * 2. {@link withoutPgEnvironment}: psql runs with every `PG*` variable removed,
  *    so `PGHOST`, `PGHOSTADDR`, `PGSERVICE` and friends cannot redirect it.
- * 3. {@link LOOPBACK_ASSERTION}: once connected, the server's own address is
- *    checked before anything is written, so the database itself confirms it is
- *    local.
+ * 3. {@link EMPTINESS_ASSERTION}: once connected, and before anything is
+ *    written, every table the restore fills must be empty. A restore belongs in
+ *    a freshly reset local stack, and production never is one.
  */
 
 /** Hosts a local stack is reached on. */
@@ -52,18 +52,34 @@ export function withoutPgEnvironment(env: NodeJS.ProcessEnv): NodeJS.ProcessEnv 
   return Object.fromEntries(Object.entries(env).filter(([name]) => !name.startsWith("PG")));
 }
 
+/** The tables a restore writes to, and which must all be empty before it does. */
+export const RESTORED_TABLES = [
+  "auth.users",
+  "public.profiles",
+  "public.matches",
+  "public.feedback",
+] as const;
+
 /**
- * SQL that aborts unless the server psql actually reached is on loopback.
+ * SQL that aborts unless every table the restore writes to is empty.
  *
- * Runs before `begin`, so a refusal leaves nothing written. A Unix-socket
- * connection reports no address; the URL check already requires TCP to a
- * loopback host, so no address here is refused too.
+ * Runs before `begin`, so a refusal leaves nothing written. It is the last
+ * layer and the one that does not depend on how the connection was made: a
+ * restore is only ever meant for a freshly reset local stack (`supabase db
+ * reset`), and production is never empty. An earlier version checked
+ * `inet_server_addr()` was loopback instead, but `supabase start` runs Postgres
+ * in Docker, so behind the 127.0.0.1 port forward the server sees the
+ * container's own address and every real restore was refused.
  */
-export const LOOPBACK_ASSERTION = `do $guard$
+export const EMPTINESS_ASSERTION = `do $guard$
+declare
+  found bigint;
 begin
-  if inet_server_addr() is null
-     or not (inet_server_addr() <<= '127.0.0.0/8'::inet or inet_server_addr() = '::1'::inet) then
-    raise exception 'refusing: the server is at %, not on loopback', coalesce(host(inet_server_addr()), 'a socket');
-  end if;
+${RESTORED_TABLES.map(
+  (table) => `  select count(*) into found from (select 1 from ${table} limit 1) as any_row;
+  if found > 0 then
+    raise exception 'refusing: ${table} is not empty. Restore only into a freshly reset local stack (supabase db reset).';
+  end if;`,
+).join("\n")}
 end
 $guard$;`;

@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { checkLocalUrl, withoutPgEnvironment } from "../src/local-only.ts";
+import {
+  checkLocalUrl,
+  EMPTINESS_ASSERTION,
+  RESTORED_TABLES,
+  withoutPgEnvironment,
+} from "../src/local-only.ts";
 
 describe("restore-local only ever reaches this machine", () => {
   it.each([
@@ -42,5 +47,16 @@ describe("restore-local only ever reaches this machine", () => {
       PGDATABASE: "postgres",
     });
     expect(env).toEqual({ PATH: "/usr/bin", HOME: "/home/me" });
+  });
+
+  it.each(RESTORED_TABLES)("refuses to write unless %s is empty", (table) => {
+    expect(EMPTINESS_ASSERTION).toContain(`from ${table} limit 1`);
+    expect(EMPTINESS_ASSERTION).toContain(`'refusing: ${table} is not empty.`);
+  });
+
+  it("covers every table the restore writes to", () => {
+    expect([...RESTORED_TABLES].sort()).toEqual(
+      ["auth.users", "public.feedback", "public.matches", "public.profiles"].sort(),
+    );
   });
 });

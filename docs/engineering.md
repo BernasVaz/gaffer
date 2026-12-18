@@ -436,8 +436,7 @@ In this order, every time:
    It creates a stub anonymous user for every id the backup mentions, loads the three
    tables with triggers off, and prints file and database counts side by side. A mismatch
    exits non-zero. It refuses any `DATABASE_URL` that is not a plain URL to `127.0.0.1` or
-   `localhost` with no query string, runs psql without any `PG*` variable, and checks the
-   server's own address before writing, so it cannot be pointed at production.
+   `localhost` with no query string, runs psql without any `PG*` variable, and refuses unless every table it fills is empty, so it cannot be pointed at production.
 
 2. **Purge test rows**, if the cloud end-to-end suite has been run since the last purge
    (`tools/backup purge`). It only removes rows a test marked when it wrote them.
