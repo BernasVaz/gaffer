@@ -6,7 +6,11 @@
     "declarationMap": false,
     "sourceMap": false,
     // A CLI, so unlike the engine it legitimately wants Node's globals.
-    "types": ["node"]
+    "types": ["node"],
+    // These scripts run as plain `node src/x.ts` (type stripping, no build), and
+    // Node resolves the file that is actually on disk, so a relative import
+    // names the `.ts` file. Allowed because nothing here is ever emitted.
+    "allowImportingTsExtensions": true
   },
-  "include": ["src/**/*.ts"]
+  "include": ["src/**/*.ts", "tests/**/*.ts"]
 }

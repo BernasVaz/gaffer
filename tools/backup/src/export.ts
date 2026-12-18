@@ -1,5 +1,5 @@
 /**
- * Export `matches` and `feedback` to timestamped files.
+ * Export `profiles`, `matches` and `feedback` to timestamped files.
  *
  * The free Supabase tier has **no automated backups** — no daily snapshot, no
  * point-in-time recovery. Everything a wave of testers produces lives in one
@@ -8,6 +8,12 @@
  * ```bash
  * SUPABASE_URL=… SUPABASE_SERVICE_KEY=… node tools/backup/export.mjs ~/gaffer-backups
  * ```
+ *
+ * `profiles` is in the copy because the other two point at players: a restore
+ * that brought back matches without the names on them would bring back a
+ * scoreboard of blank opponents. The players themselves live in `auth.users`,
+ * which is Supabase's and not ours to copy; a restore recreates a stub for each
+ * id the tables mention (`restore-local.ts`).
  *
  * Needs the **service key**, because `feedback` has no select policy and is not
  * meant to be readable by a client — which is the point. The key is read from
@@ -81,7 +87,7 @@ function toCsv(rows: ReadonlyArray<Record<string, unknown>>): string {
 const stamp = new Date().toISOString().replace(/[:.]/g, "-");
 mkdirSync(out, { recursive: true });
 
-for (const table of ["matches", "feedback"]) {
+for (const table of ["profiles", "matches", "feedback"]) {
   const rows = await readAll(table);
 
   writeFileSync(join(out, `${table}-${stamp}.json`), JSON.stringify(rows, null, 2));
